@@ -24,11 +24,11 @@ export class App {
     this.passwordError.set('');
 
     if (username.trim() === '') {
-      this.usernameError.set('Please enter your username');
+      this.usernameError.set('Please enter your Username');
     }
 
     if (password.trim() === '') {
-      this.passwordError.set('Please enter your password');
+      this.passwordError.set('Please enter your Password');
     }
 
     if (this.usernameError() || this.passwordError()) {
