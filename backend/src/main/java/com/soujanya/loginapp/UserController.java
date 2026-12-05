@@ -2,6 +2,7 @@ package com.soujanya.loginapp;
 
 import java.util.List;
 
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.CrossOrigin;
 public class UserController {
 
     private final UserRepository userRepository;
+    private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
     public UserController(UserRepository userRepository) {
         this.userRepository = userRepository;
@@ -31,7 +33,7 @@ public class UserController {
             return "Wrong username or password";
         }
 
-        if (user.getPassword().equals(request.password())) {
+        if (passwordEncoder.matches(request.password(), user.getPassword())) {
             return "Login successful";
         }
 
@@ -46,10 +48,12 @@ public class UserController {
             return "Username already taken";
         }
 
-        User newUser = new User(request.username(), request.password());
+        String hashedPassword = passwordEncoder.encode(request.password());
+        User newUser = new User(request.username(), hashedPassword);
         userRepository.save(newUser);
         return "Sign up successful";
     }
+
     @PostMapping("/api/details")
     public String saveDetails(@RequestBody DetailsRequest request) {
         User user = userRepository.findByUsername(request.username());
